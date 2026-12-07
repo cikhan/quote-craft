@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>견적모아 — 프리랜서·1인 사업자 10초 견적서·거래명세서 발행기</title>
+<meta name="description" content="품목과 단가만 입력하면 공급가액·부가세·한글 금액까지 자동 계산. 견적서·거래명세서·영수증을 A4 그대로 인쇄하거나 링크 하나로 고객에게 보내세요. 서버 없는 제로 백엔드 견적서 발행기.">
+<meta name="theme-color" content="#0e6b5c">
+<meta property="og:title" content="견적모아 — 견적서 한 장, 10초면 충분합니다">
+<meta property="og:description" content="견적서·거래명세서·영수증을 10초에. A4 인쇄와 읽기 전용 공유 링크까지, 서버 없이.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e6b5c'/%3E%3Cpath d='M9 7h14a1 1 0 0 1 1 1v18l-4-2.6-3 2.2-3-2.2L10 26l-2-1.6V8a1 1 0 0 1 1-1Z' fill='%23fffdf8' opacity='.94'/%3E%3Cpath d='M12 12h8M12 16h8M12 20h5' stroke='%230e6b5c' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='23.5' cy='22.5' r='4.2' fill='none' stroke='%23c0392b' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+
+<a class="skip-link" href="#app">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="견적모아 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none">
+          <path d="M5.5 3.5h13a1 1 0 0 1 1 1v16l-3.2-2.1-2.3 1.7-2.3-1.7-2.3 1.7-2.3-1.7-2.6 1.75V4.5a1 1 0 0 1 1-1Z" fill="currentColor" opacity=".16"/>
+          <path d="M5.5 3.5h13a1 1 0 0 1 1 1v16l-3.2-2.1-2.3 1.7-2.3-1.7-2.3 1.7-2.3-1.7-2.6 1.75V4.5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M8.5 8h7M8.5 11.5h7M8.5 15h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>견적모아</strong>
+        <span>QuoteCraft</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="#app">작성하기</a>
+      <a href="#pricing">요금제</a>
+      <a href="#faq">이용 안내</a>
+    </nav>
+
+    <div class="header-right">
+      <span class="quota-pill" id="quotaPill" title="이번 달 무료 발행 횟수">
+        <span class="quota-dot" aria-hidden="true"></span>
+        <span id="quotaText">무료 0 / 5건</span>
+      </span>
+      <button class="btn btn-primary btn-sm" type="button" id="proBtn" data-open-pro>Pro 업그레이드</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ───────────────────────── 랜딩 ───────────────────────── -->
+  <section class="hero" id="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <p class="eyebrow"><span class="eyebrow-dot"></span> 프리랜서 · 1인 사업자 · 시공 · 외주</p>
+      <h1>견적서 한 장, <span class="hl">10초</span>면 충분합니다</h1>
+      <p class="lede">품목과 단가만 넣으면 공급가액·부가세·한글 금액까지 자동 계산. A4 그대로 인쇄하거나 <b>링크 하나로</b> 고객에게 보내세요.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="#app">바로 작성하기</a>
+        <button class="btn btn-ghost btn-lg" type="button" id="heroSample">샘플 견적서 불러오기</button>
+      </div>
+      <ul class="trust" aria-label="주요 특징">
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.9-7 9.5-4.1-1.6-7-5.2-7-9.5V6l7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> 서버 전송 없음</li>
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7L11 6.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M14 11a4 4 0 0 0-5.7 0L6 13.3a4 4 0 0 0 5.7 5.7l1.3-1.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> 읽기 전용 링크</li>
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 8V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="8" width="18" height="9" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M7 17v4h10v-4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg> A4 인쇄 · PDF</li>
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 14.5c1-2.6 2.1-4 3.5-4s2.5 1.4 3.5 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> 도장 자동 생성</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── 작성기 ───────────────────────── -->
+  <section class="wrap app-section" id="app">
+    <div class="app-top">
+      <div class="app-title">
+        <p class="eyebrow">문서 작성</p>
+        <h2>고치는 대로 종이가 따라옵니다</h2>
+      </div>
+      <div class="doc-switch" role="tablist" aria-label="문서 종류">
+        <button type="button" role="tab" data-doctype="quote" aria-selected="true" class="active">견적서</button>
+        <button type="button" role="tab" data-doctype="statement" aria-selected="false">거래명세서</button>
+        <button type="button" role="tab" data-doctype="receipt" aria-selected="false">영수증</button>
+      </div>
+    </div>
+
+    <div class="preset-bar">
+      <span class="preset-label">샘플로 시작</span>
+      <button type="button" class="chip" data-preset="it"><span aria-hidden="true">💻</span> IT·웹 외주</button>
+      <button type="button" class="chip" data-preset="interior"><span aria-hidden="true">🔨</span> 인테리어·시공</button>
+      <button type="button" class="chip" data-preset="media"><span aria-hidden="true">🎬</span> 디자인·영상 촬영</button>
+      <button type="button" class="chip chip-ghost" data-preset="blank">빈 문서</button>
+      <span class="preset-spacer"></span>
+      <span class="save-state" id="saveState" aria-live="polite">초안 자동 저장</span>
+    </div>
+
+    <div class="sample-note" id="sampleNote" hidden>
+      <span class="sample-note-icon" aria-hidden="true">i</span>
+      <span class="sample-note-text">지금 보이는 회사·고객·품목은 <b>예시 데이터</b>입니다. 칸을 눌러 그대로 고쳐 보세요.</span>
+      <button type="button" class="link-btn" id="sampleNoteClose">알겠어요</button>
+    </div>
+
+    <div class="app-grid">
+      <!-- 편집 -->
+      <div class="editor" id="editor">
+
+        <section class="panel">
+          <header class="panel-head">
+            <h3>문서 정보</h3>
+            <span class="panel-hint">번호와 날짜</span>
+          </header>
+          <div class="field-grid field-grid-3">
+            <label class="field">
+              <span class="field-label">문서번호</span>
+              <input type="text" id="docNumber" class="input mono" autocomplete="off" spellcheck="false">
+            </label>
+            <div class="field">
+              <label class="field-label" id="dateLabel" for="docDate">작성일</label>
+              <span class="date-field">
+                <input type="text" id="docDate" class="input" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false">
+                <button type="button" class="date-btn" data-date-for="docDate" aria-label="달력에서 작성일 선택">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </button>
+                <input type="date" id="docDateNative" class="date-native" tabindex="-1" aria-hidden="true">
+              </span>
+            </div>
+            <div class="field" id="validWrap">
+              <label class="field-label" for="validUntil">견적 유효기간</label>
+              <span class="date-field">
+                <input type="text" id="validUntil" class="input" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false">
+                <button type="button" class="date-btn" data-date-for="validUntil" aria-label="달력에서 유효기간 선택">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </button>
+                <input type="date" id="validUntilNative" class="date-native" tabindex="-1" aria-hidden="true">
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <header class="panel-head">
+            <h3>공급자 <span class="head-sub">내 정보</span></h3>
+            <span class="auto-stamp-hint"><span class="stamp-dot" aria-hidden="true"></span> 도장 자동</span>
+          </header>
+          <div class="field-grid">
+            <label class="field field-wide">
+              <span class="field-label">상호 <em>*</em></span>
+              <input type="text" id="supName" class="input" autocomplete="organization" placeholder="예: (주)코드웨이랩">
+            </label>
+            <label class="field">
+              <span class="field-label">대표자</span>
+              <input type="text" id="supCeo" class="input" autocomplete="name" placeholder="예: 김도현">
+            </label>
+            <label class="field">
+              <span class="field-label">사업자등록번호</span>
+              <input type="text" id="supBiz" class="input mono" inputmode="numeric" placeholder="000-00-00000">
+            </label>
+            <label class="field">
+              <span class="field-label">연락처</span>
+              <input type="tel" id="supTel" class="input" placeholder="02-000-0000">
+            </label>
+            <label class="field field-wide">
+              <span class="field-label">주소</span>
+              <input type="text" id="supAddr" class="input" autocomplete="street-address" placeholder="사업장 주소">
+            </label>
+            <label class="field">
+              <span class="field-label">이메일</span>
+              <input type="email" id="supEmail" class="input" placeholder="hello@example.com">
+            </label>
+            <label class="field field-wide">
+              <span class="field-label">입금 계좌</span>
+              <input type="text" id="supAccount" class="input" placeholder="은행 / 계좌번호 / 예금주">
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <header class="panel-head">
+            <h3>공급받는자 <span class="head-sub">고객</span></h3>
+            <span class="panel-hint" id="clientHeadHint">회사·개인 모두 가능</span>
+          </header>
+          <div class="field-grid">
+            <label class="field field-wide">
+              <span class="field-label">상호 / 성명 <em>*</em></span>
+              <input type="text" id="cliName" class="input" autocomplete="organization" placeholder="예: 한빛커머스(주)">
+            </label>
+            <label class="field">
+              <span class="field-label">담당자 / 대표</span>
+              <input type="text" id="cliCeo" class="input" placeholder="예: 이정우">
+            </label>
+            <label class="field">
+              <span class="field-label">사업자등록번호</span>
+              <input type="text" id="cliBiz" class="input mono" inputmode="numeric" placeholder="000-00-00000">
+            </label>
+            <label class="field">
+              <span class="field-label">연락처</span>
+              <input type="tel" id="cliTel" class="input" placeholder="010-0000-0000">
+            </label>
+            <label class="field field-wide">
+              <span class="field-label">주소</span>
+              <input type="text" id="cliAddr" class="input" placeholder="고객 주소">
+            </label>
+            <label class="field field-wide">
+              <span class="field-label">이메일</span>
+              <input type="email" id="cliEmail" class="input" placeholder="client@example.com">
+            </label>
+          </div>
+        </section>
+
+        <section class="panel items-panel">
+          <header class="panel-head">
+            <h3>품목 <span class="count-badge" id="itemCount">0</span></h3>
+            <span class="panel-hint">드래그하거나 ↑ ↓ 로 순서 변경</span>
+          </header>
+          <div class="item-list" id="itemList"></div>
+          <button class="add-item" type="button" id="addItemBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            품목 추가
+          </button>
+        </section>
+
+        <section class="panel">
+          <header class="panel-head">
+            <h3>계산</h3>
+            <span class="panel-hint">부가세 처리</span>
+          </header>
+          <div class="seg seg-full" role="group" aria-label="부가세 처리 방식">
+            <button type="button" data-vat="exclusive" class="active">별도 (10%)</button>
+            <button type="button" data-vat="inclusive">포함</button>
+            <button type="button" data-vat="exempt">면세</button>
+          </div>
+          <div class="calc-box">
+            <div class="calc-row"><span>공급가액</span><b id="calcSupply">0원</b></div>
+            <div class="calc-row"><span id="calcVatLabel">부가세</span><b id="calcVat">0원</b></div>
+            <div class="calc-row calc-total"><span>합계금액</span><b id="calcTotal">0원</b></div>
+          </div>
+          <p class="calc-words" id="calcWords">일금 영원정</p>
+
+          <div class="split-box">
+            <label class="switch">
+              <input type="checkbox" id="splitToggle">
+              <span class="switch-track" aria-hidden="true"></span>
+              <span>계약금 · 중도금 · 잔금으로 나누기</span>
+            </label>
+            <div class="split-fields" id="splitFields" hidden>
+              <div class="split-field">
+                <label class="field">
+                  <span class="field-label">계약금 (%)</span>
+                  <input type="number" id="splitDeposit" class="input" min="0" max="100" step="5">
+                </label>
+                <span class="split-amount" id="splitDepositAmt">0원</span>
+              </div>
+              <div class="split-field">
+                <label class="field">
+                  <span class="field-label">중도금 (%)</span>
+                  <input type="number" id="splitInterim" class="input" min="0" max="100" step="5">
+                </label>
+                <span class="split-amount" id="splitInterimAmt">0원</span>
+              </div>
+              <div class="split-field">
+                <label class="field">
+                  <span class="field-label">잔금 (%)</span>
+                  <input type="number" id="splitBalance" class="input" min="0" max="100" step="5">
+                </label>
+                <span class="split-amount" id="splitBalanceAmt">0원</span>
+              </div>
+              <p class="split-sum" id="splitSum">합계 100%</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <header class="panel-head">
+            <h3>비고 · 지급 조건</h3>
+            <span class="panel-hint">문서 하단에 표시</span>
+          </header>
+          <label class="field">
+            <span class="field-label">비고</span>
+            <textarea id="note" class="input textarea" rows="3" placeholder="예: 계약금 입금 후 착수하며, 시안 2회 수정까지 포함입니다."></textarea>
+          </label>
+        </section>
+
+        <section class="panel pro-tools">
+          <header class="panel-head">
+            <h3>Pro 도구 <span class="badge badge-pro">PRO</span></h3>
+            <span class="panel-hint">데모에서는 무료로 체험</span>
+          </header>
+          <div class="pro-tool-row">
+            <span class="field-label">도장 모양</span>
+            <div class="seg seg-sm" role="group" aria-label="도장 모양">
+              <button type="button" data-stamp-shape="circle" class="active">원형</button>
+              <button type="button" data-stamp-shape="square">사각</button>
+              <button type="button" data-stamp-shape="oval">타원</button>
+            </div>
+          </div>
+          <label class="field">
+            <span class="field-label">도장 문구 <span class="lock-tag">PRO</span></span>
+            <input type="text" id="stampText" class="input" maxlength="4" placeholder="비우면 상호에서 자동">
+          </label>
+          <button type="button" class="convert-btn" id="convertBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h13m0 0-3.2-3.2M17 8l-3.2 3.2M20 16H7m0 0 3.2-3.2M7 16l3.2 3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            견적서 → 거래명세서 1클릭 전환
+            <span class="badge badge-pro sm">PRO</span>
+          </button>
+        </section>
+
+        <p class="editor-foot">
+          입력한 내용은 이 브라우저에만 저장됩니다.
+          <button type="button" class="link-btn" id="resetBtn">모두 지우기</button>
+        </p>
+      </div>
+
+      <!-- 미리보기 -->
+      <aside class="preview-panel" id="previewPanel" aria-label="A4 미리보기">
+        <div class="preview-head">
+          <div class="preview-title">
+            <span class="live-dot" aria-hidden="true"></span>
+            A4 미리보기
+            <span class="paper-badge">210 × 297 mm</span>
+          </div>
+          <div class="preview-actions">
+            <button type="button" class="btn btn-sm btn-ghost" id="printBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 8V4h10v4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><rect x="4" y="8" width="16" height="8" rx="1.6" stroke="currentColor" stroke-width="1.7"/><path d="M7 14h10v6H7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              인쇄 · PDF
+            </button>
+            <button type="button" class="btn btn-sm btn-primary" id="shareBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7L11 6.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M14 11a4 4 0 0 0-5.7 0L6 13.3a4 4 0 0 0 5.7 5.7l1.3-1.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              공유 링크 복사
+            </button>
+          </div>
+        </div>
+        <div class="paper-stage" id="paperStage">
+          <div class="paper-scaler" id="paperScaler">
+            <article class="paper" id="paper"></article>
+          </div>
+        </div>
+        <p class="preview-foot">인쇄는 A4 한 장에 맞춰집니다 · 링크는 읽기 전용으로 열립니다</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── 요금제 ───────────────────────── -->
+  <section class="pricing" id="pricing">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">요금제</p>
+        <h2>발행은 무료로 시작하고, 필요할 때 Pro로</h2>
+        <p class="section-lede">회원가입도 카드 등록도 없습니다. 무료로 5건을 발행해 보고, 더 필요하면 Pro를 켜세요.</p>
+      </div>
+      <div class="price-grid">
+        <article class="price-card">
+          <div class="price-head">
+            <h3>Free</h3>
+            <p class="price"><b>₩0</b><span>영구 무료</span></p>
+          </div>
+          <ul class="price-list">
+            <li>월 5건 발행 (공유 링크·인쇄)</li>
+            <li>견적서 · 거래명세서 · 영수증</li>
+            <li>공급가액·부가세·한글 금액 자동 계산</li>
+            <li>자동 도장 · A4 PDF 인쇄</li>
+            <li>초안 브라우저 자동 저장</li>
+          </ul>
+          <a class="btn btn-ghost btn-block" href="#app">무료로 시작하기</a>
+        </article>
+        <article class="price-card featured">
+          <span class="popular-tag">가장 많이 선택</span>
+          <div class="price-head">
+            <h3>Pro</h3>
+            <p class="price"><b>₩9,900</b><span>/ 월 (VAT 포함)</span></p>
+          </div>
+          <ul class="price-list">
+            <li><b>무제한 발행</b> — 횟수 제한 없음</li>
+            <li>도장 프리셋 — 모양 · 문구 직접 지정</li>
+            <li>견적서 → 거래명세서 1클릭 전환</li>
+            <li>Free의 모든 기능 포함</li>
+            <li>언제든 해지 (결제 연동 후)</li>
+          </ul>
+          <button class="btn btn-primary btn-block" type="button" data-open-pro>Pro 시작하기</button>
+          <p class="price-note">지금은 데모입니다 · 실제 결제는 연결되어 있지 않습니다</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── FAQ ───────────────────────── -->
+  <section class="wrap faq" id="faq">
+    <div class="section-head">
+      <p class="eyebrow">이용 안내</p>
+      <h2>자주 묻는 질문</h2>
+    </div>
+    <div class="faq-list">
+      <details>
+        <summary>정말 서버가 없나요? 문서는 어디에 저장되나요?</summary>
+        <p>네, 이 사이트는 정적 파일만으로 동작합니다. 입력한 내용은 <b>이 브라우저의 저장소</b>에 초안으로 남고, 공유 링크를 만들면 문서 내용이 <b>링크 주소 안에 압축되어</b> 담깁니다. 어느 서버에도 전송되지 않습니다. 그래서 링크를 잃어버리면 다시 만들 수 없고, 링크를 아는 사람은 내용을 볼 수 있습니다. 주민등록번호·카드번호 같은 민감정보는 넣지 마세요.</p>
+      </details>
+      <details>
+        <summary>링크를 받은 사람이 내용을 고칠 수 있나요?</summary>
+        <p>아니요. 링크로 열면 편집 화면이 숨겨진 <b>읽기 전용 문서</b>로 보이고, 인쇄·PDF 저장만 할 수 있습니다. 내용을 고치려면 보낸 사람이 다시 링크를 만들어야 합니다.</p>
+      </details>
+      <details>
+        <summary>세금계산서 대신 써도 되나요?</summary>
+        <p>아니요. 견적모아는 견적서·거래명세서·영수증 <b>양식</b>을 만들어 주는 도구이고, 세금계산서 발행이나 법적 효력을 대신하지 않습니다. 거래의 효력은 서명·날인·계약 등 실제 거래 관계에 따릅니다.</p>
+      </details>
+      <details>
+        <summary>부가세 '포함'과 '면세'는 어떻게 계산되나요?</summary>
+        <p><b>별도</b>는 입력한 금액을 공급가액으로 보고 부가세 10%를 더합니다. <b>포함</b>은 입력한 금액을 부가세 포함 총액으로 보고 공급가액을 역산합니다. <b>면세</b>는 부가세를 0원으로 두고 입력 금액을 그대로 합계로 씁니다.</p>
+      </details>
+      <details>
+        <summary>Pro 결제는 어떻게 하나요?</summary>
+        <p>아직 결제가 연결되지 않은 <b>프로토타입</b>입니다. 요금제의 Pro 버튼을 누르면 나오는 <b>“데모용으로 Pro 체험하기”</b>를 누르면 이 브라우저에서만 Pro 기능이 켜집니다. 실제 카드 결제나 청구는 일어나지 않습니다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <strong>견적모아</strong> <span>QuoteCraft</span>
+      <p>프리랜서·1인 사업자를 위한 10초 견적서 발행기. 서버 없이 브라우저에서만 동작하는 프로토타입입니다.</p>
+    </div>
+    <div class="footer-links">
+      <a href="#app">작성하기</a>
+      <a href="#pricing">요금제</a>
+      <a href="#faq">이용 안내</a>
+    </div>
+    <p class="footer-copy">© 2026 QuoteCraft prototype · 세금계산서를 대체하지 않습니다.</p>
+  </div>
+</footer>
+
+<!-- 모바일 작성/미리보기 전환 -->
+<div class="mobile-tabs" id="mobileTabs" role="tablist" aria-label="화면 전환">
+  <button type="button" data-view="edit" class="active" role="tab" aria-selected="true">작성</button>
+  <button type="button" data-view="preview" role="tab" aria-selected="false">미리보기</button>
+</div>
+
+<!-- ───────────────────────── 공유 링크 모달 ───────────────────────── -->
+<div class="modal" id="shareModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <button class="modal-close" type="button" data-close aria-label="닫기">×</button>
+    <span class="modal-icon" aria-hidden="true">🔗</span>
+    <h2 id="shareTitle">공유 링크가 만들어졌습니다</h2>
+    <p class="modal-lede">링크를 받은 사람은 편집 화면 없이 <b>문서만</b> 볼 수 있습니다. 카카오톡·문자·메일 어디에나 붙여 넣으세요.</p>
+    <div class="share-link-row">
+      <input type="text" id="shareLink" readonly aria-label="공유 링크">
+      <button type="button" class="btn btn-primary btn-sm" id="copyLinkBtn">복사</button>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary btn-block" id="openShareBtn">새 탭에서 열어 보기</button>
+      <button type="button" class="btn btn-ghost btn-block" data-close>닫기</button>
+    </div>
+    <p class="fineprint">링크 안에 문서 내용이 담깁니다. 주민등록번호·카드번호 같은 민감정보는 넣지 마세요.</p>
+  </div>
+</div>
+
+<!-- ───────────────────────── Pro 모달 ───────────────────────── -->
+<div class="modal" id="proModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card modal-pro" role="dialog" aria-modal="true" aria-labelledby="proTitle">
+    <button class="modal-close" type="button" data-close aria-label="닫기">×</button>
+    <span class="badge badge-pro">QUOTECRAFT PRO</span>
+    <h2 id="proTitle">발행은 무제한, 도장은 내 마음대로</h2>
+    <div class="pro-price"><b>₩9,900</b><span>/ 월 · VAT 포함</span></div>
+    <p class="pro-quota" id="proQuotaNote" hidden></p>
+    <ul class="pro-list">
+      <li>견적서·거래명세서·영수증 <b>무제한 발행</b></li>
+      <li>도장 모양(원형·사각·타원)과 문구 직접 지정</li>
+      <li>견적서 → 거래명세서 <b>1클릭 전환</b></li>
+      <li>Free의 모든 기능 포함</li>
+    </ul>
+    <button type="button" class="btn btn-primary btn-block" id="demoProBtn">데모용으로 Pro 체험하기</button>
+    <button type="button" class="btn btn-ghost btn-block" data-close id="proFreeBtn">무료 플랜으로 계속</button>
+    <p class="fineprint">지금은 프로토타입입니다. 실제 결제는 연결되어 있지 않으며, 위 버튼은 <b>이 브라우저에서만</b> Pro 기능을 켭니다. 언제든 끌 수 있습니다.</p>
+  </div>
+</div>
+
+<!-- ───────────────────────── 공유 문서 뷰어 ───────────────────────── -->
+<section class="viewer" id="viewer" hidden>
+  <div class="viewer-bar">
+    <div class="viewer-bar-inner wrap">
+      <div class="viewer-info">
+        <span class="viewer-badge"><span class="live-dot" aria-hidden="true"></span> <span id="viewerBadge">문서 확인하기</span></span>
+        <span class="viewer-meta" id="viewerMeta"></span>
+      </div>
+      <div class="viewer-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="viewerNewBtn">새 문서 작성</button>
+        <button type="button" class="btn btn-primary btn-sm" id="viewerPrintBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 8V4h10v4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><rect x="4" y="8" width="16" height="8" rx="1.6" stroke="currentColor" stroke-width="1.7"/><path d="M7 14h10v6H7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          인쇄 · PDF 저장
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="viewer-stage" id="viewerStage">
+    <div class="viewer-scaler" id="viewerScaler">
+      <article class="paper" id="viewerPaper"></article>
+    </div>
+  </div>
+  <p class="viewer-note">이 문서는 <b>견적모아</b>로 발행되었습니다 · 링크를 받은 사람은 수정할 수 없습니다</p>
+
+  <div class="viewer-error" id="viewerError" hidden>
+    <span class="viewer-error-icon" aria-hidden="true">⚠️</span>
+    <h1>문서를 열 수 없습니다</h1>
+    <p id="viewerErrorText">링크가 잘렸거나 올바르지 않은 주소입니다. 보낸 사람에게 링크를 다시 받아 주세요.</p>
+    <button type="button" class="btn btn-primary" id="viewerErrorBtn">내 견적서 작성하기</button>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+</body>
+</html>
